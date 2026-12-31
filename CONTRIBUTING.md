@@ -21,14 +21,20 @@ negotiable.
 
 ## Development setup
 
-Requirements: JDK 21. No Android SDK is needed for the core.
+Requirements: JDK 21. No Android SDK is needed for the core. The Android app additionally needs
+the Android SDK with platform `android-37.2` and build-tools `37.0.0` (Android Studio or
+command-line tools) and the `ANDROID_HOME` environment variable.
 
 ```bash
-./gradlew :core:test          # Linux / macOS
-gradlew.bat :core:test        # Windows
+./gradlew :core:test                              # Linux / macOS, no Android SDK needed
+./gradlew :app:assembleDebug                      # debug APK
+./gradlew :app:lintDebug
+python3 scripts/check_merged_manifest.py          # privacy gate on the merged manifest
+gradlew.bat :core:test                            # Windows
 ```
 
-The Gradle wrapper downloads Gradle 9.9.4. Tests run on JUnit 6 (Jupiter).
+The Gradle wrapper downloads Gradle 9.9.4. Tests run on JUnit 6 (Jupiter). CI also runs the
+same steps on Linux and Windows.
 
 ## Project layout
 

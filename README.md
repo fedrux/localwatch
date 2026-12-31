@@ -13,12 +13,20 @@ synced Google Drive folder - because the file is encrypted before it leaves the 
 
 No account. No cloud. No telemetry. No `INTERNET` permission.
 
-> **Status: v0.1.0 - core library ready, Android app next.**
-> The dependency-free Kotlin `core` is implemented and tested: canonical metric schema, Huawei
-> Health export importer, generic CSV importer, sleep/workout analytics, correlations and
-> password-encrypted portable backups (`.lwb`). The Android app built downstream of
-> [Gadgetbridge](https://gadgetbridge.org/) is the next milestone - see [ROADMAP.md](ROADMAP.md)
-> and [docs/android-app.md](docs/android-app.md).
+> **Status: v0.2.0 - first Android app slice is here (without Bluetooth sync yet).**
+> - **`core/`** (Kotlin/JVM, zero runtime dependencies): canonical metric schema, Huawei Health
+>   export importer, generic CSV importer, sleep/workout analytics, correlations and
+>   password-encrypted portable backups (`.lwb`).
+> - **`app/`** (Android, Jetpack Compose): on-device dashboard, import of an unzipped Huawei
+>   export folder or CSV via the system file picker, encrypted SQLCipher database (key wrapped by
+>   Android Keystore), `.lwb` backup/restore. **No permissions at all** - not even `INTERNET`.
+> - **Direct Bluetooth sync** from the watch (downstream of [Gadgetbridge](https://gadgetbridge.org/))
+>   is the next milestone, gated by the real-device test in
+>   [docs/phase-0-validation.md](docs/phase-0-validation.md). See [ROADMAP.md](ROADMAP.md) and
+>   [docs/android-app.md](docs/android-app.md).
+>
+> A debug APK is built by CI on every push (artifact `localwatch-debug-apk` of the latest
+> *android* job run on the Actions tab) until signed releases and F-Droid are set up.
 
 Read this in [Italian](README.it.md).
 
@@ -41,9 +49,10 @@ official sync to Android's on-device Health Connect. LocalWatch takes the opposi
 | Core never touches the network | `core` has **zero runtime dependencies** beyond the Kotlin standard library; `PrivacyGateTest` fails CI if network APIs appear in the sources |
 | Backups are encrypted before leaving the device | `.lwb` = AES-256-GCM + PBKDF2-HMAC-SHA256 (600 000 iterations), all from the platform JDK/Android crypto - see [docs/backup-format.md](docs/backup-format.md) |
 | No cloud, no account, no telemetry | There is no server component at all |
-| Android app cannot access the internet | Planned: no `INTERNET` permission (Gadgetbridge mainline already ships without it) and a CI check that fails if the merged manifest gains `INTERNET` or `AD_ID` |
-| No scripts in reports | Offline HTML report with a `default-src 'none'` Content-Security-Policy |
-| Android cloud backup disabled | Planned: `allowBackup=false` + `dataExtractionRules` so health data is not silently copied to Google backup |
+| Android app cannot access the internet | The app declares **no permissions at all** (no `INTERNET`, no storage, no location); CI builds the APK and `scripts/check_merged_manifest.py` fails if the **merged** manifest gains `INTERNET`, `AD_ID`, location, storage or any unexpected third-party permission |
+| Android local database encrypted | SQLCipher 4.22.0 database; a random 256-bit key is wrapped by a non-exportable Android Keystore key (`DbKeyManager`) |
+| Android cloud backup disabled | `allowBackup=false` + `dataExtractionRules` + `fullBackupContent` exclude everything, checked by the manifest gate |
+| No scripts in reports | Offline HTML report with a `default-src 'none'` Content-Security-Policy (next app milestone) |
 
 See [PRIVACY.md](PRIVACY.md) for the full threat model, including what LocalWatch cannot
 control (for example: the vendor app keeps uploading until you unpair the watch from it).
@@ -55,27 +64,39 @@ core/                     Kotlin/JVM library, zero runtime dependencies, JVM-tes
   src/main/kotlin/org/localwatch/core/
     Metrics.kt            canonical metric registry
     Model.kt              MetricSample, SleepSession, Workout, ImportResult
-    HealthStore.kt        storage contract + InMemoryHealthStore (app will back it with Room/SQLCipher)
+    HealthStore.kt        storage contract + InMemoryHealthStore
     TimeUtil.kt           timestamp normalization + epoch conversion
     importer/             CsvImporter, HuaweiExportImporter
     analytics/            daily aggregation, sleep nights, Pearson correlations
     backup/               MiniJson, BackupCodec (.lwb payload), BackupCrypto (AES-GCM + PBKDF2)
+app/                      Android app (Compose): dashboard, SAF import, .lwb backup/restore
+  src/main/java/org/localwatch/app/
+    MainActivity.kt       Compose entry point
+    LocalWatchViewModel.kt  import/backup/dashboard state (coroutines, IO dispatcher)
+    data/                 DbKeyManager (Android Keystore), SqlCipherHealthStore (HealthStore)
+    ui/LocalWatchApp.kt   dashboard, cards, mini charts, password dialog, Italian UI
+scripts/check_merged_manifest.py   privacy gate on the merged Android manifest
 docs/                     architecture, Android app design, data sources, backup format, phase 0 gate
-.github/workflows/ci.yml  tests on Linux and Windows, Java 21
+.github/workflows/ci.yml  core tests (Linux/Windows) + Android build, lint, manifest gate, debug APK
 ```
 
 ## Quick start (contributors)
 
 The PC is used **only for building and testing**; the product is the Android app.
 
-Requirements: JDK 21 (the Gradle wrapper downloads Gradle itself).
+Requirements: JDK 21 (the Gradle wrapper downloads Gradle itself). For the Android app you also
+need the Android SDK with platform `android-37.2` and build-tools `37.0.0` (Android Studio or
+command-line tools).
 
 ```bash
-./gradlew :core:test          # Linux / macOS
-gradlew.bat :core:test        # Windows
+./gradlew :core:test                              # core tests, no Android SDK needed
+./gradlew :app:assembleDebug                      # debug APK -> app/build/outputs/apk/debug/
+./gradlew :app:lintDebug
+python3 scripts/check_merged_manifest.py          # privacy gate on the merged manifest
 ```
 
-The suite includes the privacy gate, importer fixtures, analytics and backup tests.
+On Windows use `gradlew.bat`. The core suite includes the privacy gate, importer fixtures,
+analytics and backup tests.
 
 ### Try the core from Kotlin
 

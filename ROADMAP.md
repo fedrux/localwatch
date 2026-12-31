@@ -11,7 +11,29 @@ The PC is used only for building and testing; the product is the Android app.
   metrics, Pearson correlations.
 - Backup: versioned logical snapshot (`BackupCodec`) + `.lwb` encryption with AES-256-GCM and
   PBKDF2-HMAC-SHA256 600k iterations (`BackupCrypto`), zero runtime dependencies.
-- Tests: 30 JUnit tests including the privacy gate. CI on Linux and Windows (Java 21).
+- Tests: JUnit + privacy gate. CI on Linux and Windows (Java 21).
+
+## v0.2.0 - First Android app slice, standalone (done, 31 December 2026)
+
+Works without Bluetooth sync: useful as a local, encrypted viewer/backup tool while the
+Gadgetbridge integration is validated.
+
+- `app/` module (Kotlin, Jetpack Compose, Material 3):
+  - dashboard with cards (days, steps, sleep, resting HR, SpO2, workouts), mini bar charts for
+    steps / sleep / heart rate, sleep stage split, correlations, workout list, data coverage;
+  - import of an unzipped Huawei export folder (`ACTION_OPEN_DOCUMENT_TREE`) and CSV
+    (`ACTION_OPEN_DOCUMENT`) through the Storage Access Framework;
+  - `.lwb` encrypted backup export and restore (`ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT`)
+    with password dialog, same format as the core;
+  - SQLCipher 4.22.0 database implementing `HealthStore`; 256-bit key wrapped by a
+    non-exportable Android Keystore key.
+- Privacy enforced in CI: **no permissions at all** in the manifest (no `INTERNET`),
+  `allowBackup=false` + data extraction rules, merged-manifest gate
+  (`scripts/check_merged_manifest.py`), lint, debug APK artifact.
+- Local verification: `:core:test`, `:app:assembleDebug`, `:app:lintDebug` and the manifest gate
+  passed; CI builds the APK on `ubuntu-latest`.
+
+Not in v0.2.0: Bluetooth sync, offline HTML report, Vico charts, signed release APK, F-Droid.
 
 ## Phase 0 - Real-device validation gate (next; needs a physical Watch 4 Pro)
 
@@ -20,29 +42,22 @@ Protocol in [docs/phase-0-validation.md](docs/phase-0-validation.md).
 - Request the official Huawei export (rescue history before unpairing).
 - Install Gadgetbridge upstream, pair the Watch 4 Pro, sync for 30 days.
 - Pass: ≥95% of days with steps + heart rate + sleep synced, reliable reconnect.
-- Fail: stop the fork plan and switch to the companion approach.
+- Fail: stop the fork plan and keep the companion/import approach.
 
-## Phase 1 - Android downstream bootstrap
+## Phase 1 - Android downstream bootstrap (Bluetooth sync)
 
-- Create the downstream fork of Gadgetbridge (tracked upstream remote, isolated LocalWatch
-  package), add `:core` to its Gradle build.
-- CI: Android assemble + lint, merged-manifest privacy gate (no `INTERNET`, no `AD_ID`),
-  core tests.
-- Deliverable: installable APK functionally identical to upstream plus the gates.
+- Add the Gadgetbridge sync engine as the base of the app (downstream repository/merge, tracked
+  upstream remote, isolated LocalWatch package), reusing `:core` unchanged.
+- Add `BLUETOOTH_CONNECT` / `BLUETOOTH_SCAN` to the permission allowlist of the manifest gate
+  (still no `INTERNET`, no location).
+- Sync-triggered refresh of the analytics from Gadgetbridge data.
+- Deliverable: installable APK that pairs with the Watch 4 Pro directly, plus the gates.
 
-## v0.2 - Android app: local data and backups
+## v0.3 - App polish
 
-- Room 3.0.3 + SQLCipher 4.22.0 `HealthStore` implementation; DB key wrapped by Android Keystore.
-- SAF import of Huawei export and CSV; sync-triggered refresh of analytics from Gadgetbridge data.
-- `.lwb` backup/restore UI with password prompt; export to any document provider (e.g. Drive).
-- `allowBackup=false` + data extraction rules.
-
-## v0.3 - Android app: dashboard and reports
-
-- Compose dashboard with Vico charts: steps, sleep, resting HR, SpO2, stress, workouts.
-- Trend views, sleep stage breakdown, correlations view with "association is not causation" note.
 - On-device offline HTML report (no scripts, CSP `default-src 'none'`) and share/export.
-- English + Italian UI.
+- Vico charts for trends; English + Italian UI; accessibility.
+- Signed release APK, reproducible build notes, F-Droid metadata.
 
 ## v0.4 - More sources
 
@@ -50,7 +65,6 @@ Protocol in [docs/phase-0-validation.md](docs/phase-0-validation.md).
 - Gadgetbridge database / auto-export adapter (fallback and non-Huawei devices).
 - FIT, GPX/TCX (workouts), Apple Health export (XML) as community adapters.
 - More Huawei keys and metrics as the community shares synthetic samples.
-- F-Droid listing.
 
 ## Explicitly not in scope
 
@@ -60,7 +74,8 @@ Protocol in [docs/phase-0-validation.md](docs/phase-0-validation.md).
 
 ## Stop / pivot criteria
 
-- Phase 0 fails on real hardware → companion approach instead of the fork.
+- Phase 0 fails on real hardware → companion approach instead of the fork (the standalone app
+  already covers import, analysis and encrypted backup).
 - Backup `.lwb` fails any of: lost phone restore, corrupted file, wrong password (must fail
   closed) → fix before any release.
 - Gadgetbridge or another local project ships the same encrypted portable backup + offline

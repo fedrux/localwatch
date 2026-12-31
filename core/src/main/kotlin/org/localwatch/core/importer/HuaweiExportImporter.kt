@@ -93,12 +93,40 @@ object HuaweiExportImporter {
                 "${exportDir.path} is not a directory. Unzip the Huawei export and pass the folder path.",
             )
         }
-        val result = ImportResult(adapter = "huawei", source = source)
         val jsonFiles = exportDir.walkTopDown()
             .filter { it.isFile && it.extension.equals("json", ignoreCase = true) }
             .sortedBy { it.path }
             .toList()
         if (jsonFiles.isEmpty()) {
+            val result = ImportResult(adapter = "huawei", source = source)
+            result.warn("no .json files found in the export directory")
+            return result
+        }
+        // Read files here; a null text marks an unreadable file (reported as a warning).
+        val documents = jsonFiles.map { file ->
+            val text = try {
+                file.readText(Charsets.UTF_8).removePrefix("\uFEFF")
+            } catch (error: IOException) {
+                null
+            }
+            file.name to text
+        }
+        return importDocuments(store, documents, source = source, tzOffsetMinutes = tzOffsetMinutes)
+    }
+
+    /**
+     * Import JSON documents already read from the export (for example through
+     * Android's Storage Access Framework). Each pair is `(display name, json text)`;
+     * a null text marks an unreadable document and produces a warning.
+     */
+    fun importDocuments(
+        store: HealthStore,
+        documents: List<Pair<String, String?>>,
+        source: String = "huawei-export",
+        tzOffsetMinutes: Int? = null,
+    ): ImportResult {
+        val result = ImportResult(adapter = "huawei", source = source)
+        if (documents.isEmpty()) {
             result.warn("no .json files found in the export directory")
             return result
         }
@@ -107,16 +135,17 @@ object HuaweiExportImporter {
         val seenWorkouts = HashSet<Pair<String, String>>()
         val unrecognized = LinkedHashMap<String, Int>()
 
-        for (file in jsonFiles) {
+        for ((documentName, documentText) in documents) {
+            if (documentText == null) {
+                result.skipped++
+                result.warn("$documentName: cannot be read")
+                continue
+            }
             val root: JsonValue = try {
-                MiniJson.parse(file.readText(Charsets.UTF_8).removePrefix("\uFEFF"))
+                MiniJson.parse(documentText)
             } catch (error: JsonParseException) {
                 result.skipped++
-                result.warn("${file.name}: not valid JSON (${error.message})")
-                continue
-            } catch (error: IOException) {
-                result.skipped++
-                result.warn("${file.name}: cannot be read (${error.javaClass.simpleName})")
+                result.warn("$documentName: not valid JSON (${error.message})")
                 continue
             }
             val records = root.asArr()?.items ?: continue

@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "localwatch"
 
 include(":core")
+include(":app")

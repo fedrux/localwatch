@@ -14,7 +14,7 @@ what LocalWatch guarantees, how those guarantees are enforced, and what is outsi
 4. **Data minimisation.** Only health metrics needed for the features are stored. No contacts,
    no location history beyond workout metadata, no advertising identifiers, no analytics SDKs.
 
-## Guarantees in this repository (v0.1.0)
+## Guarantees in this repository (v0.2.0)
 
 | Claim | Enforcement |
 |---|---|
@@ -23,22 +23,28 @@ what LocalWatch guarantees, how those guarantees are enforced, and what is outsi
 | Backups are portable and mergeable | `.lwb` payload is a versioned logical JSON snapshot (`BackupCodec`), not raw database pages, so restoring on a new device or merging into an existing database works. |
 | No hidden network dependencies | The only test dependency is JUnit; the build uses the Kotlin Gradle plugin. The dependency set is small enough to review. |
 
-## Guarantees planned for the Android app
+## Guarantees in the Android app (`app/`, v0.2.0)
 
-These are design requirements, not yet shipped (see [docs/android-app.md](docs/android-app.md)):
-
-- **No `INTERNET` permission** in the application manifest (Gadgetbridge mainline already ships
-  without it). Without the permission, Android denies network sockets to the app at the OS level.
-- **Merged-manifest CI gate**: the build fails if any dependency injects `INTERNET` or
-  `AD_ID` into the merged manifest.
+- **No permissions at all in the manifest**: no `INTERNET`, no storage, no location. Android
+  denies network sockets to the app at the OS level; file import/export goes through the system
+  file picker (Storage Access Framework), which needs no permission.
+- **Merged-manifest CI gate**: `scripts/check_merged_manifest.py` inspects the manifest after
+  dependency merging and fails on `INTERNET`, `AD_ID`, network state, location, storage, any
+  unexpected third-party permission, `allowBackup != false`, or missing extraction rules.
 - **No ads or analytics SDKs.**
-- **`allowBackup=false`** plus `dataExtractionRules` excluding `cloud-backup` and
-  `device-transfer`, so health data is not copied to Google's Android backup.
-- **SQLCipher** encryption of the local database, with a random 256-bit database key wrapped by
-  a non-exportable Android Keystore key.
+- **`allowBackup=false`** plus `dataExtractionRules` and `fullBackupContent` excluding
+  everything from `cloud-backup` and `device-transfer`.
+- **SQLCipher 4.22.0** encryption of the local database; a random 256-bit database key is
+  wrapped by a non-exportable Android Keystore key (`DbKeyManager`). The Keystore-wrapped key
+  never leaves the device, which is why portable backups are re-encrypted under a user password.
 - **Backup/restore through the Storage Access Framework**: the user picks the destination (for
-  example a Google Drive folder); the app writes only the already-encrypted `.lwb` file.
-- **Offline reports**: static HTML with no scripts and a `default-src 'none'` CSP.
+  example a Google Drive folder); the app writes only the already-encrypted `.lwb` file. The
+  plaintext JSON exists only in memory.
+- **No automatic uploads, no background network work**: there is no network code in the app.
+
+Planned with the Bluetooth sync milestone (see [docs/android-app.md](docs/android-app.md)):
+`BLUETOOTH_CONNECT`/`BLUETOOTH_SCAN` permissions (and nothing else), updated allowlist in the
+manifest gate, and the on-device offline HTML report (no scripts, `default-src 'none'` CSP).
 
 ## Threat model
 
@@ -69,12 +75,14 @@ These are design requirements, not yet shipped (see [docs/android-app.md](docs/a
 - **Legal compulsion**: whoever holds your decrypted phone or a plaintext report can be forced
   to hand it over.
 
-## Permissions and data the app will request
+## Permissions and data the app requests
 
+Today (v0.2.0): **none**. File import/export uses the system file picker (SAF).
+
+With the Bluetooth sync milestone:
 - **Bluetooth** (connect/scan): to talk to the watch.
 - **Notifications** (optional): sync status and reminders.
-- **No location, no contacts, no internet, no storage permissions**: file import/export goes
-  through the system file picker (SAF).
+- Still no location, no contacts, no internet, no storage permissions.
 
 ## Health data and the law
 

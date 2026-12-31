@@ -137,6 +137,29 @@ class HuaweiExportImporterTest {
     }
 
     @Test
+    fun `imports documents provided in memory and reports unreadable ones`() {
+        val store = InMemoryHealthStore()
+        val hr = epoch("2026-12-01T08:00:00Z")
+        val health = """[{"samplePoints": [{"key": "DYNAMIC_HEART_RATE", "value": 71, "startTime": $hr, "endTime": $hr}]}]"""
+
+        val result = HuaweiExportImporter.importDocuments(
+            store,
+            listOf("health.json" to health, "unreadable.json" to null, "bad.json" to "{"),
+            tzOffsetMinutes = 0,
+        )
+
+        assertEquals(1, result.metrics)
+        assertEquals(2, result.skipped)
+        assertTrue(result.warnings.any { "unreadable.json" in it && "cannot be read" in it })
+        assertTrue(result.warnings.any { "bad.json" in it && "not valid JSON" in it })
+        assertEquals(71.0, store.metricSamples().single().value)
+        assertEquals("2026-12-01T08:00:00", store.metricSamples().single().ts)
+
+        val empty = HuaweiExportImporter.importDocuments(InMemoryHealthStore(), emptyList())
+        assertTrue(empty.warnings.any { "no .json files" in it })
+    }
+
+    @Test
     fun `warns on an empty export directory and rejects non-directories`() {
         val emptyDir = File(tempDir, "empty").also { it.mkdirs() }
         val result = HuaweiExportImporter.import(InMemoryHealthStore(), emptyDir)

@@ -14,12 +14,21 @@ dall'app.
 
 Nessun account. Nessun cloud. Nessuna telemetria. Nessun permesso `INTERNET`.
 
-> **Stato: v0.1.0 - libreria `core` pronta, app Android come prossimo passo.**
-> Il modulo `core` Kotlin senza dipendenze è implementato e testato: schema metriche canonico,
-> importatore dell'export ufficiale Huawei Health, importatore CSV generico, analisi di sonno e
-> allenamenti, correlazioni e backup portatili cifrati (`.lwb`). L'app Android, costruita come
-> downstream di [Gadgetbridge](https://gadgetbridge.org/), è la prossima milestone - vedi
-> [ROADMAP.md](ROADMAP.md) e [docs/android-app.md](docs/android-app.md).
+> **Stato: v0.2.0 - prima fetta di app Android pronta (senza sync Bluetooth, per ora).**
+> - **`core/`** (Kotlin/JVM, zero dipendenze runtime): schema metriche canonico, importatore
+>   dell'export ufficiale Huawei Health, importatore CSV generico, analisi di sonno e
+>   allenamenti, correlazioni e backup portatili cifrati (`.lwb`).
+> - **`app/`** (Android, Jetpack Compose): dashboard on-device, import della cartella export
+>   Huawei scompattata o di un CSV tramite file picker di sistema, database SQLCipher cifrato
+>   (chiave avvolta da Android Keystore), backup/ripristino `.lwb`. **Nessun permesso** - non
+>   chiede nemmeno `INTERNET`.
+> - **Sync Bluetooth diretta** dall'orologio (downstream di [Gadgetbridge](https://gadgetbridge.org/))
+>   è la prossima milestone, subordinata al test su dispositivo reale in
+>   [docs/phase-0-validation.md](docs/phase-0-validation.md). Vedi [ROADMAP.md](ROADMAP.md) e
+>   [docs/android-app.md](docs/android-app.md).
+>
+> La CI costruisce un APK debug a ogni push (artifact `localwatch-debug-apk` dell'ultimo job
+> *android* nella scheda Actions) finché non ci saranno release firmate e F-Droid.
 
 English version: [README.md](README.md).
 
@@ -42,9 +51,10 @@ nemmeno una sincronizzazione ufficiale con Health Connect di Android. LocalWatch
 | Il core non tocca mai la rete | `core` ha **zero dipendenze runtime** oltre alla libreria standard Kotlin; `PrivacyGateTest` fa fallire la CI se compaiono API di rete nei sorgenti |
 | I backup sono cifrati prima di uscire dal dispositivo | `.lwb` = AES-256-GCM + PBKDF2-HMAC-SHA256 (600 000 iterazioni), solo crypto di piattaforma JDK/Android - vedi [docs/backup-format.md](docs/backup-format.md) |
 | Niente cloud, account o telemetria | Non esiste alcun componente server |
-| L'app Android non può accedere a internet | Previsto: nessun permesso `INTERNET` (Gadgetbridge mainline è già senza) e un controllo CI che fallisce se il manifest mergiato aggiunge `INTERNET` o `AD_ID` |
-| Nessuno script nei report | Report HTML offline con Content-Security-Policy `default-src 'none'` |
-| Backup cloud di Android disattivato | Previsto: `allowBackup=false` + `dataExtractionRules`, così i dati salute non finiscono silenziosamente nel backup Google |
+| L'app Android non può accedere a internet | L'app non dichiara **nessun permesso** (niente `INTERNET`, storage o posizione); la CI costruisce l'APK e `scripts/check_merged_manifest.py` fallisce se il manifest **mergiato** introduce `INTERNET`, `AD_ID`, posizione, storage o permessi di terze parti inattesi |
+| Database locale Android cifrato | SQLCipher 4.22.0; una chiave casuale da 256 bit è avvolta da una chiave Android Keystore non esportabile (`DbKeyManager`) |
+| Backup cloud di Android disattivato | `allowBackup=false` + `dataExtractionRules` + `fullBackupContent` escludono tutto, verificato dal gate sul manifest |
+| Nessuno script nei report | Report HTML offline con Content-Security-Policy `default-src 'none'` (prossima milestone dell'app) |
 
 Vedi [PRIVACY.md](PRIVACY.md) per il modello di minaccia completo, incluso ciò che LocalWatch
 non può controllare (ad esempio: l'app del produttore continua a caricare dati finché non
@@ -57,27 +67,39 @@ core/                     libreria Kotlin/JVM, zero dipendenze runtime, testabil
   src/main/kotlin/org/localwatch/core/
     Metrics.kt            registro canonico delle metriche
     Model.kt              MetricSample, SleepSession, Workout, ImportResult
-    HealthStore.kt        contratto di archiviazione + InMemoryHealthStore (l'app userà Room/SQLCipher)
+    HealthStore.kt        contratto di archiviazione + InMemoryHealthStore
     TimeUtil.kt           normalizzazione timestamp + conversione epoch
     importer/             CsvImporter, HuaweiExportImporter
     analytics/            aggregazione giornaliera, notti di sonno, correlazioni di Pearson
     backup/               MiniJson, BackupCodec (payload .lwb), BackupCrypto (AES-GCM + PBKDF2)
+app/                      app Android (Compose): dashboard, import SAF, backup/ripristino .lwb
+  src/main/java/org/localwatch/app/
+    MainActivity.kt       entry point Compose
+    LocalWatchViewModel.kt  stato import/backup/dashboard (coroutine, dispatcher IO)
+    data/                 DbKeyManager (Android Keystore), SqlCipherHealthStore (HealthStore)
+    ui/LocalWatchApp.kt   dashboard, card, mini grafici, dialog password, UI italiana
+scripts/check_merged_manifest.py   gate privacy sul manifest Android mergiato
 docs/                     architettura, design app Android, sorgenti dati, formato backup, gate Fase 0
-.github/workflows/ci.yml  test su Linux e Windows, Java 21
+.github/workflows/ci.yml  test core (Linux/Windows) + build Android, lint, gate manifest, APK debug
 ```
 
 ## Avvio rapido (contributori)
 
 Il PC serve **solo per build e test**; il prodotto è l'app Android.
 
-Requisiti: JDK 21 (il wrapper Gradle scarica Gradle da solo).
+Requisiti: JDK 21 (il wrapper Gradle scarica Gradle da solo). Per l'app Android serve anche
+l'Android SDK con platform `android-37.2` e build-tools `37.0.0` (Android Studio o command-line
+tools).
 
 ```bash
-./gradlew :core:test          # Linux / macOS
-gradlew.bat :core:test        # Windows
+./gradlew :core:test                              # test core, nessun Android SDK necessario
+./gradlew :app:assembleDebug                      # APK debug -> app/build/outputs/apk/debug/
+./gradlew :app:lintDebug
+python3 scripts/check_merged_manifest.py          # gate privacy sul manifest mergiato
 ```
 
-La suite include il privacy gate, i test degli importatori, le analisi e i backup.
+Su Windows usa `gradlew.bat`. La suite del core include il privacy gate, i test degli
+importatori, le analisi e i backup.
 
 ## Sorgenti dati
 

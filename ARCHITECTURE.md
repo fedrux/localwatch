@@ -2,27 +2,45 @@
 
 ## Overview
 
-LocalWatch is split into a pure Kotlin/JVM **core** (this repository, ready today) and the
-**Android app** (next milestone, see [docs/android-app.md](docs/android-app.md)). The core holds
-all domain logic and has no runtime dependencies, so it can be tested on a PC without an
-emulator or a device.
+LocalWatch is split into a pure Kotlin/JVM **core** (`core/`, ready) and an **Android app**
+(`app/`, v0.2.0 standalone slice ready; direct Bluetooth sync is the next milestone, see
+[docs/android-app.md](docs/android-app.md)). The core holds all domain logic and has no runtime
+dependencies, so it can be tested on a PC without an emulator or a device.
 
 ```
-                     ┌────────────────────────── Android app (planned) ──────────────────────────┐
- watch ── Bluetooth ─┤ Gadgetbridge sync engine (downstream, AGPL)                                  │
-                     │        │                                                                   │
-                     │        ▼                                                                   │
- Huawei export ──────┤ Room + SQLCipher database  ◄── HealthStore impl ──┐                         │
- CSV / other files ──┤ SAF import ─► :core importers ───────────────────┤                         │
-                     │                                                     ▼                         │
-                     │ Compose UI (Vico charts) ◄── :core analytics ◄── HealthStore             │
-                     │        │                                                                   │
-                     │        ├──► offline HTML report (no scripts, CSP default-src 'none')      │
-                     │        └──► .lwb encrypted backup  ◄── :core backup (AES-256-GCM+PBKDF2)  │
-                     └───────────────────────────────────────────────────────────────────────────┘
+               ┌──────────────── Android app (v0.2.0: without Bluetooth yet) ────────────────┐
+               │                                                                                 │
+               │  SAF import (Huawei export folder / CSV) ─► :core importers ─┐                 │
+               │                                                              ▼                 │
+               │  SQLCipher database (HealthStore impl) ◄────────────── HealthStore             │
+               │           ▲                                   │                                 │
+               │           │                                   ▼                                 │
+               │  Android Keystore key             Compose UI (cards, mini charts,               │
+               │  (wraps DB key)                    correlations) ◄── :core analytics            │
+               │                                                              │                 │
+               │  SAF backup/restore ◄─ .lwb = :core BackupCrypto (AES-256-GCM + PBKDF2)       │
+               └─────────────────────────────────────────────────────────────────────────────────┘
+                        ▲
+                        │ next milestone (Phase 0/1): Gadgetbridge sync engine downstream feeds
+                        │ the same HealthStore directly from the watch over Bluetooth
 ```
 
-The PC is used only to build and test (`./gradlew :core:test`, CI). There is no desktop app.
+The PC is used only to build and test (`./gradlew :core:test :app:assembleDebug`, CI). There is
+no desktop app.
+
+### Android app module (`app/`)
+
+| File | Responsibility |
+|---|---|
+| `MainActivity.kt` | Compose entry point, ViewModel wiring. |
+| `LocalWatchViewModel.kt` | StateFlow UI state, import/backup operations on a single-thread IO dispatcher, SAF document reading, password zeroing. |
+| `data/SqlCipherHealthStore.kt` | SQLCipher 4.22.0 database implementing `HealthStore` (same tables/upsert keys as the canonical schema). |
+| `data/DbKeyManager.kt` | Random 256-bit DB key wrapped (AES-256-GCM) by a non-exportable Android Keystore key. |
+| `ui/LocalWatchApp.kt` | Material 3 UI in Italian: action buttons, notice cards, dashboard cards, mini bar charts, sleep stages, correlations, workouts, coverage, password dialog. |
+
+Manifest: no `<uses-permission>` entries; `allowBackup=false`; `dataExtractionRules` and
+`fullBackupContent` exclude cloud backup and device transfer. CI gate:
+`scripts/check_merged_manifest.py` on the merged manifest.
 
 ## Core module (`core/`)
 
@@ -103,6 +121,10 @@ the build if they import or reference network-capable APIs (`java.net.*`, `javax
 ## Build and tooling
 
 - Kotlin 2.5.0, JVM toolchain 21, Gradle 9.9.4 (wrapper committed), JUnit 6.1.3 (tests only).
-- CI: GitHub Actions, `:core:test` on `ubuntu-latest` and `windows-latest`.
-- Planned Android toolchain (from community research, Dec 2026): AGP 9.5.x, compileSdk 37,
-  Room 3.0.x, SQLCipher for Android 4.22.0, Vico 3.4.0 - see [docs/android-app.md](docs/android-app.md).
+- Android app: AGP 9.5.3 with built-in Kotlin, `compileSdk = 37` + `compileSdkMinor = 2`
+  (platform android-37.2), Compose BOM 2026.12.00, Material 3, SQLCipher for Android 4.22.0,
+  AndroidX DocumentFile, coroutines; minSdk 26, targetSdk 37. Room 3 and Vico are candidates
+  for later milestones but are not dependencies today.
+- CI: GitHub Actions. Job `core`: `:core:test` on `ubuntu-latest` and `windows-latest`.
+  Job `android`: `:core:test :app:assembleDebug :app:lintDebug`, merged-manifest privacy gate,
+  debug APK artifact (ubuntu-latest).

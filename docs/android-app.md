@@ -4,8 +4,19 @@ Goal: a single Android app that pairs **directly** with the watch over Bluetooth
 data automatically, stores it encrypted on the phone, analyses it on-device and offers encrypted
 portable backups - with no `INTERNET` permission and no vendor app in the loop.
 
-Status: **design only**; nothing in this document is shipped yet. The dependency-free `core/`
-module is ready and will be reused unchanged.
+## Implemented today: standalone slice (v0.2.0)
+
+`app/` in this repository already ships the LocalWatch data and UI layer **without Bluetooth
+sync**: Jetpack Compose dashboard, SAF import of the Huawei export folder / CSV, SQLCipher
+database with a Keystore-wrapped key, `.lwb` encrypted backup/restore, no permissions at all
+(see the root README and CHANGELOG). It is built and checked by CI (assemble + lint + merged
+manifest gate).
+
+This slice is the "LocalWatch layer" that the downstream integration below will reuse as-is:
+the only missing piece for direct watch sync is the Gadgetbridge sync engine feeding the same
+`HealthStore`. If Phase 0 fails, this standalone app remains the companion/import tool.
+
+The rest of this document describes the **downstream integration design**, not yet shipped.
 
 ## Why a downstream of Gadgetbridge
 

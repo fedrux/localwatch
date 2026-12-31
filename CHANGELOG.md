@@ -4,6 +4,29 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-31
+
+First Android app slice (standalone, without Bluetooth sync yet).
+
+### Added
+
+- `app/` Android module (Kotlin, Jetpack Compose, Material 3, minSdk 26, targetSdk 37):
+  - dashboard in Italian with summary cards, mini bar charts for steps/sleep/heart rate, sleep
+    stage split, top correlations, workout list and data coverage;
+  - import of an unzipped Huawei Health export folder and of CSV files through the Storage
+    Access Framework (no storage permission);
+  - `.lwb` encrypted backup export/restore via the system document picker with password dialog.
+- `SqlCipherHealthStore`: SQLCipher for Android 4.22.0 database implementing `HealthStore`.
+- `DbKeyManager`: random 256-bit database key wrapped by a non-exportable Android Keystore key.
+- Privacy in the manifest: no permissions at all (no `INTERNET`), `allowBackup=false`,
+  `dataExtractionRules` and `fullBackupContent` excluding cloud backup and device transfer.
+- `scripts/check_merged_manifest.py`: CI privacy gate on the merged manifest (forbids network,
+  ads, location, storage and unexpected third-party permissions; requires backups disabled).
+- CI job `android`: builds core + debug APK + lint, runs the manifest gate, uploads the
+  `localwatch-debug-apk` artifact.
+- Core: `HuaweiExportImporter.importDocuments(...)` to import Huawei JSON documents already
+  read (used by the app's SAF folder picker), with tests.
+
 ## [0.1.0] - 2026-12-31
 
 First public release: dependency-free Kotlin/JVM `core` library for local health data handling.
