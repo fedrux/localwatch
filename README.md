@@ -13,21 +13,28 @@ synced Google Drive folder - because the file is encrypted before it leaves the 
 
 No account. No cloud. No telemetry. No `INTERNET` permission.
 
-> **Status: v0.3.0 - standalone Android app with offline report (without Bluetooth sync yet).**
-> - **`core/`** (Kotlin/JVM, zero runtime dependencies): canonical metric schema, Huawei Health
->   export importer, generic CSV importer, sleep/workout analytics, correlations,
->   password-encrypted portable backups (`.lwb`) and the self-contained offline HTML report.
-> - **`app/`** (Android, Jetpack Compose): on-device dashboard, import of an unzipped Huawei
->   export folder or CSV via the system file picker, encrypted SQLCipher database (key wrapped by
->   Android Keystore), `.lwb` backup/restore and HTML report export (no scripts, no remote
->   resources). **No permissions at all** - not even `INTERNET`.
-> - **Direct Bluetooth sync** from the watch (downstream of [Gadgetbridge](https://gadgetbridge.org/))
->   is the next milestone, gated by the real-device test in
->   [docs/phase-0-validation.md](docs/phase-0-validation.md). See [ROADMAP.md](ROADMAP.md) and
->   [docs/android-app.md](docs/android-app.md).
+> **Branch `gadgetbridge` - the integrated app: Gadgetbridge sync engine + LocalWatch layer.**
+> This branch is a downstream of [Gadgetbridge](https://gadgetbridge.org/) (upstream
+> `2026.12.0`, AGPL-3.0-or-later, retained under its own licence and copyright).
 >
-> A debug APK is built by CI on every push (artifact `localwatch-debug-apk` of the latest
-> *android* job run on the Actions tab) until signed releases and F-Droid are set up.
+> - **One APK, two launchers**: *Gadgetbridge* (pair the watch, Bluetooth sync, upstream UI) and
+>   *LocalWatch* (dashboard, encrypted SQLCipher database, `.lwb` backup/restore, offline HTML
+>   report).
+> - **Automatic data feed**: when the LocalWatch screen is opened it calls `GadgetbridgeBridge`,
+>   which copies the last 30 days of what Gadgetbridge synced from the watch (steps, distance,
+>   heart rate, resting heart rate, SpO2, stress, sleep stages) into the encrypted LocalWatch
+>   database. No manual export needed after pairing.
+> - **No `INTERNET` permission**: Gadgetbridge mainline removes it from the merged manifest and
+>   the privacy gate (`scripts/check_merged_manifest.py`) fails the build on `INTERNET`,
+>   network state, `AD_ID` or any permission outside the upstream allowlist.
+> - Upstream Gadgetbridge permissions (Bluetooth, notifications, phone/SMS/contacts for its
+>   optional features) remain; the LocalWatch layer itself needs none.
+> - Core (`core/`, zero runtime dependencies) is unchanged from `main`: importers, analytics,
+>   `.lwb` crypto and the offline report builder.
+>
+> The `main` branch keeps the standalone LocalWatch app (file-picker import, no Bluetooth sync).
+> Debug APK: artifact `localwatch-sync-debug-apk` of the latest *Gadgetbridge + LocalWatch* job
+> on the Actions tab. See [docs/android-app.md](docs/android-app.md) for the design.
 
 Read this in [Italian](README.it.md).
 

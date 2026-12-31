@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.localwatch.app.bridge.GadgetbridgeBridge
 import org.localwatch.app.data.SqlCipherHealthStore
 import org.localwatch.core.ImportResult
 import org.localwatch.core.analytics.Analytics
@@ -51,11 +52,21 @@ class LocalWatchViewModel(application: Application) : AndroidViewModel(applicati
             try {
                 val outcome = withContext(io) {
                     val current = openStore()
+                    val bridgeNote = try {
+                        GadgetbridgeBridge.sync(current, days = 30)
+                    } catch (error: Exception) {
+                        null
+                    }
                     val summary = Analytics.buildSummary(current)
-                    summary to Analytics.correlations(summary.daily)
+                    Triple(summary, Analytics.correlations(summary.daily), bridgeNote)
                 }
                 _state.update {
-                    it.copy(loading = false, summary = outcome.first, correlations = outcome.second)
+                    it.copy(
+                        loading = false,
+                        summary = outcome.first,
+                        correlations = outcome.second,
+                        message = outcome.third ?: it.message,
+                    )
                 }
             } catch (error: Exception) {
                 _state.update { it.copy(loading = false, error = describe("Errore nel database locale", error)) }

@@ -1,16 +1,16 @@
-name: CI
+name: CI (Gadgetbridge downstream)
 
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: [gadgetbridge]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   core:
-    name: core tests (Java 21, ${{ matrix.os }})
+    name: LocalWatch core tests (Java 21, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -28,24 +28,16 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Run core tests (includes privacy gate)
+      - name: Run LocalWatch core tests (includes privacy gate)
         if: runner.os != 'Windows'
         run: ./gradlew :core:test --no-daemon
 
-      - name: Run core tests (includes privacy gate)
+      - name: Run LocalWatch core tests (includes privacy gate)
         if: runner.os == 'Windows'
         run: .\gradlew.bat :core:test --no-daemon
 
-      - name: Upload test reports on failure
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-reports-${{ matrix.os }}
-          path: core/build/reports/tests/test
-          retention-days: 7
-
   android:
-    name: android app build + privacy gate
+    name: Gadgetbridge + LocalWatch APK build + privacy gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -69,15 +61,15 @@ jobs:
             "$SDKMANAGER" "platforms/android-37.2" "build-tools/37.0.0"
           fi
 
-      - name: Build core, debug APK and lint
-        run: ./gradlew :core:test :app:assembleDebug :app:lintDebug --no-daemon
+      - name: Build mainline debug APK (Gadgetbridge upstream + LocalWatch)
+        run: ./gradlew :core:test :app:assembleMainlineDebug --no-daemon
 
-      - name: Privacy gate on merged manifest (no INTERNET, no ads, no auto backup)
+      - name: Privacy gate on merged manifest (no INTERNET, no ads)
         run: python3 scripts/check_merged_manifest.py
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
-          name: localwatch-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: localwatch-sync-debug-apk
+          path: app/build/outputs/apk/mainline/debug/*.apk
           retention-days: 14

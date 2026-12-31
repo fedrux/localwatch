@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Theme for the LocalWatch Compose activity (no AppCompat needed). -->
+    <style name="Theme.LocalWatch" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

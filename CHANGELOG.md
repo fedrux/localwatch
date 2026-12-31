@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-31 (branch `gadgetbridge`)
+
+Integrated app: Gadgetbridge sync engine + LocalWatch layer (downstream of Gadgetbridge 2026.12.0).
+
+### Added
+
+- Merged downstream tree: upstream Gadgetbridge app + LocalWatch `:core` module + LocalWatch
+  Compose activity (`org.localwatch.app`) exposed as an additional **LocalWatch** launcher.
+- `GadgetbridgeBridge`: when the LocalWatch screen opens it reads the last 30 days that
+  Gadgetbridge synced from the watch and writes them into the encrypted LocalWatch database -
+  steps and distance (daily totals), heart rate, resting heart rate, SpO2, stress and sleep
+  stages (from Gadgetbridge sleep sessions).
+- Refresh on `ON_RESUME`: returning to LocalWatch after a Gadgetbridge sync updates the data
+  and shows a notice with how many samples were imported.
+- CI workflow for the branch: core tests (Linux/Windows), mainline debug APK build, merged
+  manifest privacy gate (no `android.permission.INTERNET`, no `AD_ID`, upstream-only permission
+  allowlist), APK artifact `localwatch-sync-debug-apk`.
+
 ## [0.3.0] - 2026-12-31
 
 Self-contained offline HTML report, on-device.

@@ -1,20 +1,45 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
+        mavenLocal()
+        google {
+            content {
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google")
+                includeGroupAndSubgroups("androidx")
+            }
+        }
         gradlePluginPortal()
-        google()
         mavenCentral()
     }
 }
 
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
-        google()
+        google {
+            content {
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google")
+                includeGroupAndSubgroups("androidx")
+            }
+        }
         mavenCentral()
+        maven {
+            url = uri("https://jitpack.io")
+            content {
+                includeGroupAndSubgroups("com.github")
+            }
+        }
     }
 }
 
-rootProject.name = "localwatch"
+rootProject.name = "Gadgetbridge"
 
-include(":core")
+include(":GBDaoGenerator")
+include(":FitCodeGenerator")
+include(":KaitaiAuxGenerator")
+include(":GBProtobufGenerator")
 include(":app")
+// LocalWatch core library (pure Kotlin/JVM, zero runtime dependencies)
+include(":core")

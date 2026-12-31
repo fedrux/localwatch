@@ -4,7 +4,25 @@ Goal: a single Android app that pairs **directly** with the watch over Bluetooth
 data automatically, stores it encrypted on the phone, analyses it on-device and offers encrypted
 portable backups - with no `INTERNET` permission and no vendor app in the loop.
 
-## Implemented today: standalone slice (v0.3.0)
+## Implemented on branch `gadgetbridge`: integrated app (v0.4.0)
+
+The branch `gadgetbridge` is the downstream integration described below, in a first working
+form:
+
+- tree = upstream Gadgetbridge `2026.12.0` + `:core` + `org.localwatch.app` (Compose UI, same
+  files as the standalone app) registered as a second **LocalWatch** launcher activity;
+- `org.localwatch.app.bridge.GadgetbridgeBridge` reads Gadgetbridge's on-device database
+  (through its `SampleProvider`s, `DailyTotals` and `SleepSessionProvider`) for the last 30
+  days and copies steps, distance, heart rate, resting heart rate, SpO2, stress and sleep
+  stages into the encrypted LocalWatch store. It runs when the LocalWatch screen resumes;
+- the privacy gate (`scripts/check_merged_manifest.py`) inspects the **merged** mainline
+  manifest: `android.permission.INTERNET` is removed by upstream and forbidden by the gate,
+  `AD_ID` is forbidden, and every permission must be in the upstream Gadgetbridge allowlist
+  (LocalWatch adds none);
+- known gap for the next iteration: workouts are not bridged yet, and the Watch 4 Pro pairing /
+  sync has not been verified on physical hardware yet.
+
+## Implemented in v0.3.0 (branch `main`): standalone slice
 
 `app/` in this repository already ships the LocalWatch data and UI layer **without Bluetooth
 sync**: Jetpack Compose dashboard, SAF import of the Huawei export folder / CSV, SQLCipher

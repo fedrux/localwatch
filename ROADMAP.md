@@ -51,7 +51,18 @@ Protocol in [docs/phase-0-validation.md](docs/phase-0-validation.md).
 - Pass: ≥95% of days with steps + heart rate + sleep synced, reliable reconnect.
 - Fail: stop the fork plan and keep the companion/import approach.
 
-## Phase 1 - Android downstream bootstrap (Bluetooth sync)
+## Phase 1 - Android downstream bootstrap (Bluetooth sync) - first version on branch `gadgetbridge` (v0.4.0)
+
+Done: Gadgetbridge 2026.12.0 tree merged under LocalWatch (core + Compose UI as second
+launcher), `GadgetbridgeBridge` feeding the encrypted LocalWatch store from Gadgetbridge's
+on-device data (steps, distance, heart rate, resting HR, SpO2, stress, sleep stages), CI build
+of the mainline debug APK with merged-manifest privacy gate.
+
+Next: verify pairing and sync on a real Huawei Watch 4 Pro, bridge workouts, consider wiring
+the LocalWatch dashboard into Gadgetbridge's navigation.
+
+Original plan:
+
 
 - Add the Gadgetbridge sync engine as the base of the app (downstream repository/merge, tracked
   upstream remote, isolated LocalWatch package), reusing `:core` unchanged.
