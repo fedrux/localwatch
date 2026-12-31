@@ -76,8 +76,9 @@ android {
     defaultConfig {
         minSdk = 24
         targetSdk = 35
-        manifestPlaceholders["oauthRedirectScheme"] = "nodomain.freeyourgadget.gadgetbridge"
-        applicationId = "nodomain.freeyourgadget.gadgetbridge"
+        manifestPlaceholders["oauthRedirectScheme"] = "org.localwatch.app"
+        // LocalWatch: own application id (downstream of Gadgetbridge, AGPL-3.0-or-later)
+        applicationId = "org.localwatch.app"
         // Note: always bump BOTH versionCode and versionName!
         versionName = "2026.12.0"
         versionCode = 258

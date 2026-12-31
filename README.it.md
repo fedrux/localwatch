@@ -18,9 +18,11 @@ Nessun account. Nessun cloud. Nessuna telemetria. Nessun permesso `INTERNET`.
 > Questo branch è un downstream di [Gadgetbridge](https://gadgetbridge.org/) (upstream
 > `2026.12.0`, AGPL-3.0-or-later, mantenuto con la sua licenza e i suoi copyright).
 >
-> - **Un APK, due icone**: *Gadgetbridge* (accoppiamento orologio, sync Bluetooth, UI upstream) e
->   *LocalWatch* (dashboard, database SQLCipher cifrato, backup/ripristino `.lwb`, report HTML
->   offline).
+> - **Un'app, un'icona: LocalWatch** (applicationId `org.localwatch.app`, nome app "LocalWatch").
+>   Dalla schermata LocalWatch il pulsante **"Orologio e sincronizzazione"** apre la schermata
+>   dispositivi/sync di Gadgetbridge incorporata (nessuna icona separata). Disinstalla eventuali
+>   versioni upstream di Gadgetbridge prima di installare, perché l'app dichiara la stessa
+>   authority del provider Pebble.
 > - **Alimentazione automatica dei dati**: all'apertura della schermata LocalWatch parte
 >   `GadgetbridgeBridge`, che copia negli ultimi 30 giorni i dati sincronizzati da Gadgetbridge
 >   (passi, distanza, frequenza cardiaca, FC a riposo, SpO2, stress, fasi del sonno) nel

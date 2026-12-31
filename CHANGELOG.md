@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-31 (branch `gadgetbridge`)
+
+LocalWatch is now the single visible app.
+
+### Changed
+
+- Single launcher icon: removed the separate Gadgetbridge launcher entry; the app is named
+  **LocalWatch** (`applicationId org.localwatch.app`, mainline flavour `app_name`).
+- New first button **"Orologio e sincronizzazione"** in the LocalWatch screen: opens the embedded
+  Gadgetbridge device/sync screen (`ControlCenterv2`) inside the same app.
+- Manifest privacy gate updated for the new application id.
+- Note: uninstall upstream Gadgetbridge before installing (same Pebble provider authority).
+
 ## [0.4.0] - 2026-12-31 (branch `gadgetbridge`)
 
 Integrated app: Gadgetbridge sync engine + LocalWatch layer (downstream of Gadgetbridge 2026.12.0).

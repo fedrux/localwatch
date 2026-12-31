@@ -1,5 +1,6 @@
 package org.localwatch.app.ui
 
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -51,6 +52,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -87,6 +89,7 @@ fun LocalWatchTheme(content: @Composable () -> Unit) {
 @Composable
 fun LocalWatchApp(viewModel: LocalWatchViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     var pendingBackup by remember { mutableStateOf<PendingBackup?>(null) }
 
     // Refresh (and pull new data from Gadgetbridge) every time the screen comes back to the foreground.
@@ -143,7 +146,20 @@ fun LocalWatchApp(viewModel: LocalWatchViewModel) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                 ) {
-                    Button(onClick = { openTree.launch(null) }, enabled = !state.loading) {
+                    Button(
+                        onClick = {
+                            // Opens the embedded Gadgetbridge device/sync screen (same app, no separate launcher icon).
+                            val intent = Intent().setClassName(
+                                context.packageName,
+                                "nodomain.freeyourgadget.gadgetbridge.activities.ControlCenterv2",
+                            )
+                            runCatching { context.startActivity(intent) }
+                        },
+                        enabled = !state.loading,
+                    ) {
+                        Text("Orologio e sincronizzazione")
+                    }
+                    OutlinedButton(onClick = { openTree.launch(null) }, enabled = !state.loading) {
                         Text("Importa export Huawei")
                     }
                     OutlinedButton(onClick = { openCsv.launch(arrayOf("*/*")) }, enabled = !state.loading) {

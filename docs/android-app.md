@@ -10,7 +10,9 @@ The branch `gadgetbridge` is the downstream integration described below, in a fi
 form:
 
 - tree = upstream Gadgetbridge `2026.12.0` + `:core` + `org.localwatch.app` (Compose UI, same
-  files as the standalone app) registered as a second **LocalWatch** launcher activity;
+  files as the standalone app); the app is named **LocalWatch** with its own applicationId
+  `org.localwatch.app` and a **single launcher icon**. The embedded Gadgetbridge device/sync
+  screen is opened from the LocalWatch button "Orologio e sincronizzazione";
 - `org.localwatch.app.bridge.GadgetbridgeBridge` reads Gadgetbridge's on-device database
   (through its `SampleProvider`s, `DailyTotals` and `SleepSessionProvider`) for the last 30
   days and copies steps, distance, heart rate, resting heart rate, SpO2, stress and sleep

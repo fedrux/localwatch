@@ -189,13 +189,8 @@
             android:theme="@style/SplashTheme"
             android:launchMode="singleTop"
             android:exported="true">
-            <intent-filter>
-                <category android:name="android.intent.category.DEFAULT" />
-
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+            <!-- LocalWatch: no separate launcher icon; opened from the LocalWatch screen
+                 (button "Orologio e sincronizzazione"). -->
         </activity>
         <activity
             android:name=".activities.welcome.WelcomeActivity"

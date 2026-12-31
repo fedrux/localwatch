@@ -25,7 +25,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
-EXPECTED_PACKAGE = "nodomain.freeyourgadget.gadgetbridge"
+EXPECTED_PACKAGE = "org.localwatch.app"
 LOCALWATCH_ACTIVITY = "org.localwatch.app.MainActivity"
 DEFAULT_MANIFEST = (
     "app/build/intermediates/merged_manifest/mainlineDebug/processMainlineDebugMainManifest/AndroidManifest.xml"
@@ -85,7 +85,7 @@ ALLOWED_PERMISSIONS = {
     "lineageos.permission.READ_WEATHER",
     "me.hackerchick.catima.debug.READ_CARDS",
     "me.hackerchick.catima.READ_CARDS",
-    "nodomain.freeyourgadget.gadgetbridge.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+    "org.localwatch.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
     "nodomain.freeyourgadget.internethelper.INTERNET",
     "nz.eloque.foss_wallet.dev.READ_CARDS",
     "nz.eloque.foss_wallet.READ_CARDS",
@@ -135,6 +135,15 @@ def main() -> int:
         ]
         if LOCALWATCH_ACTIVITY not in activities:
             errors.append(f"LocalWatch activity missing from manifest: {LOCALWATCH_ACTIVITY}")
+        launchers = []
+        for activity in app.findall("activity"):
+            for intent_filter in activity.findall("intent-filter"):
+                actions = {element.get(ANDROID + "name") for element in intent_filter.findall("action")}
+                categories = {element.get(ANDROID + "name") for element in intent_filter.findall("category")}
+                if "android.intent.action.MAIN" in actions and "android.intent.category.LAUNCHER" in categories:
+                    launchers.append(activity.get(ANDROID + "name", ""))
+        if launchers != [LOCALWATCH_ACTIVITY]:
+            errors.append(f"expected exactly one launcher activity ({LOCALWATCH_ACTIVITY}), found: {launchers}")
 
     if errors:
         print("PRIVACY GATE FAILED:")
