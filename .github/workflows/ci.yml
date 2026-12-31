@@ -62,13 +62,12 @@ jobs:
       - name: Install Android SDK platform 37.2 and build-tools 37.0.0
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          if "$SDKMANAGER" --list 2>/dev/null | grep -q "platforms/android-37.2"; then
-            PLATFORM="platforms/android-37.2"; BUILD_TOOLS="build-tools/37.0.0"
-          else
-            PLATFORM="platforms;android-37.2"; BUILD_TOOLS="build-tools;37.0.0"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          # Classic sdkmanager uses "platforms;android-37.2", the newer Android CLI
+          # uses "platforms/android-37.2": try one syntax, fall back to the other.
+          if ! "$SDKMANAGER" "platforms;android-37.2" "build-tools;37.0.0"; then
+            "$SDKMANAGER" "platforms/android-37.2" "build-tools/37.0.0"
           fi
-          yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" "$PLATFORM" "$BUILD_TOOLS"
 
       - name: Build core, debug APK and lint
         run: ./gradlew :core:test :app:assembleDebug :app:lintDebug --no-daemon
