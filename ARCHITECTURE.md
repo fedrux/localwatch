@@ -19,6 +19,7 @@ dependencies, so it can be tested on a PC without an emulator or a device.
                │  (wraps DB key)                    correlations) ◄── :core analytics            │
                │                                                              │                 │
                │  SAF backup/restore ◄─ .lwb = :core BackupCrypto (AES-256-GCM + PBKDF2)       │
+               │  SAF report export     ◄─ HTML statico = :core ReportBuilder (CSP, no script) │
                └─────────────────────────────────────────────────────────────────────────────────┘
                         ▲
                         │ next milestone (Phase 0/1): Gadgetbridge sync engine downstream feeds
@@ -33,7 +34,7 @@ no desktop app.
 | File | Responsibility |
 |---|---|
 | `MainActivity.kt` | Compose entry point, ViewModel wiring. |
-| `LocalWatchViewModel.kt` | StateFlow UI state, import/backup operations on a single-thread IO dispatcher, SAF document reading, password zeroing. |
+| `LocalWatchViewModel.kt` | StateFlow UI state, import / backup / report operations on a single-thread IO dispatcher, SAF document reading, password zeroing. |
 | `data/SqlCipherHealthStore.kt` | SQLCipher 4.22.0 database implementing `HealthStore` (same tables/upsert keys as the canonical schema). |
 | `data/DbKeyManager.kt` | Random 256-bit DB key wrapped (AES-256-GCM) by a non-exportable Android Keystore key. |
 | `ui/LocalWatchApp.kt` | Material 3 UI in Italian: action buttons, notice cards, dashboard cards, mini bar charts, sleep stages, correlations, workouts, coverage, password dialog. |
@@ -58,6 +59,7 @@ Package `org.localwatch.core`:
 | `backup/MiniJson.kt` | Strict, depth-limited JSON parser/writer (no third-party JSON dependency). |
 | `backup/BackupCodec.kt` | Versioned logical snapshot `localwatch-backup` v1 (export/import JSON). |
 | `backup/BackupCrypto.kt` | `.lwb` encryption: PBKDF2-HMAC-SHA256 + AES-256-GCM via `javax.crypto`. |
+| `report/ReportBuilder.kt` | Self-contained offline HTML report (Italian): KPI cards, inline SVG charts, sleep stages, workouts, correlations, coverage; CSP `default-src 'none'`, no scripts/external URLs, HTML escaping. |
 
 ### Canonical data model
 

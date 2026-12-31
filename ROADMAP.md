@@ -35,7 +35,14 @@ Gadgetbridge integration is validated.
 
 Not in v0.2.0: Bluetooth sync, offline HTML report, Vico charts, signed release APK, F-Droid.
 
-## Phase 0 - Real-device validation gate (next; needs a physical Watch 4 Pro)
+## v0.3.0 - Offline HTML report (done, 31 December 2026)
+
+- Core `report/ReportBuilder.kt`: single static HTML report in Italian (KPI cards, inline SVG
+  charts, sleep stages, workouts, correlations, coverage) with CSP `default-src 'none'`,
+  no scripts, no external URLs, full HTML escaping. Tested (34 core tests).
+- App: "Esporta report HTML" via the system document picker.
+
+## Phase 0 - Real-device validation gate (needs a physical Watch 4 Pro)
 
 Protocol in [docs/phase-0-validation.md](docs/phase-0-validation.md).
 
@@ -53,13 +60,13 @@ Protocol in [docs/phase-0-validation.md](docs/phase-0-validation.md).
 - Sync-triggered refresh of the analytics from Gadgetbridge data.
 - Deliverable: installable APK that pairs with the Watch 4 Pro directly, plus the gates.
 
-## v0.3 - App polish
+## v0.4 - App polish
 
-- On-device offline HTML report (no scripts, CSP `default-src 'none'`) and share/export.
-- Vico charts for trends; English + Italian UI; accessibility.
+- Vico charts for trends (tap/detail); English + Italian UI; accessibility.
 - Signed release APK, reproducible build notes, F-Droid metadata.
+- Report sharing via Android share sheet.
 
-## v0.4 - More sources
+## v0.5 - More sources
 
 - Health Connect reader (Wear OS, Garmin, Samsung, ... local sync to Health Connect).
 - Gadgetbridge database / auto-export adapter (fallback and non-Huawei devices).

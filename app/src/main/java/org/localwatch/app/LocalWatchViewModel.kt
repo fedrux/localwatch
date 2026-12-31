@@ -21,6 +21,7 @@ import org.localwatch.core.backup.BackupCodec
 import org.localwatch.core.backup.BackupCrypto
 import org.localwatch.core.importer.CsvImporter
 import org.localwatch.core.importer.HuaweiExportImporter
+import org.localwatch.core.report.ReportBuilder
 import java.io.ByteArrayOutputStream
 
 class LocalWatchViewModel(application: Application) : AndroidViewModel(application) {
@@ -102,6 +103,35 @@ class LocalWatchViewModel(application: Application) : AndroidViewModel(applicati
                 _state.update { it.copy(loading = false, error = describe("Backup non riuscito", error)) }
             } finally {
                 password.fill('\u0000')
+            }
+        }
+    }
+
+    /** Build the self-contained offline HTML report and write it to [uri] in clear text. */
+    fun exportReport(uri: Uri) {
+        viewModelScope.launch {
+            _state.update { it.copy(loading = true, message = null, error = null) }
+            try {
+                val size = withContext(io) {
+                    val current = openStore()
+                    val summary = Analytics.buildSummary(current)
+                    val html = ReportBuilder.build(summary, Analytics.correlations(summary.daily))
+                    val bytes = html.toByteArray(Charsets.UTF_8)
+                    val resolver = getApplication<Application>().contentResolver
+                    val output = resolver.openOutputStream(uri, "wt")
+                        ?: throw IllegalArgumentException("Destinazione non scrivibile")
+                    output.use { it.write(bytes) }
+                    bytes.size
+                }
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        message = "Report HTML salvato ($size byte). Attenzione: il report è in chiaro " +
+                            "(nessuno script, nessuna risorsa remota): condividilo con prudenza.",
+                    )
+                }
+            } catch (error: Exception) {
+                _state.update { it.copy(loading = false, error = describe("Esportazione report non riuscita", error)) }
             }
         }
     }

@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-31
+
+Self-contained offline HTML report, on-device.
+
+### Added
+
+- Core `report/ReportBuilder.kt`: builds a single static HTML report in Italian from the
+  analytics summary and correlations - KPI cards, inline SVG bar/line charts, sleep stage split,
+  workouts table, correlations table, data coverage table. No `<script>`, no `src=`/`href=`, no
+  external URLs; CSP meta `default-src 'none'; style-src 'unsafe-inline'`; all dynamic strings
+  HTML-escaped.
+- Android app: **"Esporta report HTML"** button (system document picker) and
+  `LocalWatchViewModel.exportReport(...)`; the notice reminds the user that the report is in
+  clear text.
+- Tests: `ReportBuilderTest` (offline/no-script/no-URL assertions, escaping of untrusted
+  imported strings, empty state). Core test count: 34.
+
 ## [0.2.0] - 2026-12-31
 
 First Android app slice (standalone, without Bluetooth sync yet).

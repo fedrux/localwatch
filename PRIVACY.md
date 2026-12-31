@@ -23,7 +23,7 @@ what LocalWatch guarantees, how those guarantees are enforced, and what is outsi
 | Backups are portable and mergeable | `.lwb` payload is a versioned logical JSON snapshot (`BackupCodec`), not raw database pages, so restoring on a new device or merging into an existing database works. |
 | No hidden network dependencies | The only test dependency is JUnit; the build uses the Kotlin Gradle plugin. The dependency set is small enough to review. |
 
-## Guarantees in the Android app (`app/`, v0.2.0)
+## Guarantees in the Android app (`app/`, v0.3.0)
 
 - **No permissions at all in the manifest**: no `INTERNET`, no storage, no location. Android
   denies network sockets to the app at the OS level; file import/export goes through the system
@@ -41,10 +41,15 @@ what LocalWatch guarantees, how those guarantees are enforced, and what is outsi
   example a Google Drive folder); the app writes only the already-encrypted `.lwb` file. The
   plaintext JSON exists only in memory.
 - **No automatic uploads, no background network work**: there is no network code in the app.
+- **Offline HTML report**: built on-device by `ReportBuilder` as a single static file - inline
+  CSS and inline SVG charts, no `<script>`, no `src=`/`href=`, no external URLs, CSP meta
+  `default-src 'none'; style-src 'unsafe-inline'`, every dynamic string HTML-escaped (tested).
+  The user chooses where to save it through the system document picker. **The report is in
+  clear text**: treat it like any other health document.
 
 Planned with the Bluetooth sync milestone (see [docs/android-app.md](docs/android-app.md)):
-`BLUETOOTH_CONNECT`/`BLUETOOTH_SCAN` permissions (and nothing else), updated allowlist in the
-manifest gate, and the on-device offline HTML report (no scripts, `default-src 'none'` CSP).
+`BLUETOOTH_CONNECT`/`BLUETOOTH_SCAN` permissions (and nothing else) and an updated allowlist in
+the manifest gate.
 
 ## Threat model
 

@@ -99,6 +99,11 @@ fun LocalWatchApp(viewModel: LocalWatchViewModel) {
     val openBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) pendingBackup = PendingBackup.Import(uri)
     }
+    val createReport = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/html"),
+    ) { uri ->
+        if (uri != null) viewModel.exportReport(uri)
+    }
 
     LocalWatchTheme {
         Scaffold(
@@ -138,6 +143,12 @@ fun LocalWatchApp(viewModel: LocalWatchViewModel) {
                     }
                     OutlinedButton(onClick = { openBackup.launch(arrayOf("*/*")) }, enabled = !state.loading) {
                         Text("Ripristina .lwb")
+                    }
+                    OutlinedButton(
+                        onClick = { createReport.launch("localwatch-report-${LocalDate.now()}.html") },
+                        enabled = !state.loading,
+                    ) {
+                        Text("Esporta report HTML")
                     }
                 }
 

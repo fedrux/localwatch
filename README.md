@@ -13,13 +13,14 @@ synced Google Drive folder - because the file is encrypted before it leaves the 
 
 No account. No cloud. No telemetry. No `INTERNET` permission.
 
-> **Status: v0.2.0 - first Android app slice is here (without Bluetooth sync yet).**
+> **Status: v0.3.0 - standalone Android app with offline report (without Bluetooth sync yet).**
 > - **`core/`** (Kotlin/JVM, zero runtime dependencies): canonical metric schema, Huawei Health
->   export importer, generic CSV importer, sleep/workout analytics, correlations and
->   password-encrypted portable backups (`.lwb`).
+>   export importer, generic CSV importer, sleep/workout analytics, correlations,
+>   password-encrypted portable backups (`.lwb`) and the self-contained offline HTML report.
 > - **`app/`** (Android, Jetpack Compose): on-device dashboard, import of an unzipped Huawei
 >   export folder or CSV via the system file picker, encrypted SQLCipher database (key wrapped by
->   Android Keystore), `.lwb` backup/restore. **No permissions at all** - not even `INTERNET`.
+>   Android Keystore), `.lwb` backup/restore and HTML report export (no scripts, no remote
+>   resources). **No permissions at all** - not even `INTERNET`.
 > - **Direct Bluetooth sync** from the watch (downstream of [Gadgetbridge](https://gadgetbridge.org/))
 >   is the next milestone, gated by the real-device test in
 >   [docs/phase-0-validation.md](docs/phase-0-validation.md). See [ROADMAP.md](ROADMAP.md) and
@@ -52,7 +53,7 @@ official sync to Android's on-device Health Connect. LocalWatch takes the opposi
 | Android app cannot access the internet | The app declares **no permissions at all** (no `INTERNET`, no storage, no location); CI builds the APK and `scripts/check_merged_manifest.py` fails if the **merged** manifest gains `INTERNET`, `AD_ID`, location, storage or any unexpected third-party permission |
 | Android local database encrypted | SQLCipher 4.22.0 database; a random 256-bit key is wrapped by a non-exportable Android Keystore key (`DbKeyManager`) |
 | Android cloud backup disabled | `allowBackup=false` + `dataExtractionRules` + `fullBackupContent` exclude everything, checked by the manifest gate |
-| No scripts in reports | Offline HTML report with a `default-src 'none'` Content-Security-Policy (next app milestone) |
+| No scripts in reports | `ReportBuilder` produces a single static HTML file: inline CSS + inline SVG charts, no `<script>`, no `src=`/`href=`, no external URLs, CSP `default-src 'none'; style-src 'unsafe-inline'`; tests assert all of this and that untrusted imported strings are HTML-escaped |
 
 See [PRIVACY.md](PRIVACY.md) for the full threat model, including what LocalWatch cannot
 control (for example: the vendor app keeps uploading until you unpair the watch from it).
@@ -69,7 +70,8 @@ core/                     Kotlin/JVM library, zero runtime dependencies, JVM-tes
     importer/             CsvImporter, HuaweiExportImporter
     analytics/            daily aggregation, sleep nights, Pearson correlations
     backup/               MiniJson, BackupCodec (.lwb payload), BackupCrypto (AES-GCM + PBKDF2)
-app/                      Android app (Compose): dashboard, SAF import, .lwb backup/restore
+    report/               ReportBuilder: self-contained offline HTML report (inline CSS/SVG, CSP)
+app/                      Android app (Compose): dashboard, SAF import, .lwb backup/restore, HTML report
   src/main/java/org/localwatch/app/
     MainActivity.kt       Compose entry point
     LocalWatchViewModel.kt  import/backup/dashboard state (coroutines, IO dispatcher)
