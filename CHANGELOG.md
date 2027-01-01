@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.4] - 2027-01-01 (branch `gadgetbridge`)
+
+Device discovery without location permission on Android 12+.
+
+### Changed
+
+- `DiscoveryRequirements`: on Android 12+ (API 31+) only `BLUETOOTH_SCAN` and
+  `BLUETOOTH_CONNECT` are requested, and the location toggle is no longer required to start
+  device discovery (location permission/toggle remain required only on Android 11 and older,
+  where BLE scanning needs them).
+- Manifest: `BLUETOOTH_SCAN` declared with `usesPermissionFlags="neverForLocation"`.
+- This makes the embedded Gadgetbridge discovery screen work without the location permission
+  that LocalWatch removes for privacy/Play Protect reasons.
+
 ## [0.4.3] - 2027-01-01 (branch `gadgetbridge`)
 
 Remove the Notification Listener capability so Google Play Protect stops hard-blocking the APK.

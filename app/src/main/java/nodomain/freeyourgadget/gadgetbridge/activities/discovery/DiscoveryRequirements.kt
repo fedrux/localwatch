@@ -18,12 +18,16 @@ object DiscoveryRequirements {
         BLUETOOTH_ENABLED,
     }
 
+    // LocalWatch downstream: on Android 12+ (API 31+) BLE scanning only needs
+    // BLUETOOTH_SCAN / BLUETOOTH_CONNECT (declared with neverForLocation in the manifest),
+    // so the location permission and the location toggle are required only on older Android.
     val permissions: List<String> = buildList {
-        add(Manifest.permission.ACCESS_COARSE_LOCATION)
-        add(Manifest.permission.ACCESS_FINE_LOCATION)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             add(Manifest.permission.BLUETOOTH_SCAN)
             add(Manifest.permission.BLUETOOTH_CONNECT)
+        } else {
+            add(Manifest.permission.ACCESS_COARSE_LOCATION)
+            add(Manifest.permission.ACCESS_FINE_LOCATION)
         }
     }
 
@@ -41,9 +45,12 @@ object DiscoveryRequirements {
         if (missingPermissions(context).isNotEmpty()) {
             return Requirement.PERMISSIONS_GRANTED
         }
-        val locationManager = context.getSystemService<LocationManager>()
-        if (locationManager == null || !LocationManagerCompat.isLocationEnabled(locationManager)) {
-            return Requirement.LOCATION_ENABLED
+        // LocalWatch downstream: location services are not needed to scan on Android 12+.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            val locationManager = context.getSystemService<LocationManager>()
+            if (locationManager == null || !LocationManagerCompat.isLocationEnabled(locationManager)) {
+                return Requirement.LOCATION_ENABLED
+            }
         }
         if (!adapter.isEnabled) {
             return Requirement.BLUETOOTH_ENABLED
