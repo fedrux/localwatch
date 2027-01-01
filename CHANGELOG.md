@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.2] - 2027-01-01 (branch `gadgetbridge`)
+
+Trimmed manifest permissions to avoid the Google Play Protect block on sideloaded installs.
+
+### Changed
+
+- Removed from the merged manifest with `tools:node="remove"` the upstream Gadgetbridge
+  permissions not needed for watch sync/health analysis: SMS (receive/send), call log,
+  outgoing-call processing, calls (call/answer), phone state, contacts, calendar, location
+  (fine/coarse/background), camera, system alert window and media content control. Upstream
+  features relying on them (SMS/call notifications, caller lookup, calendar, camera, weather
+  by location, overlays) are disabled in this downstream.
+- Privacy gate: those permissions are now explicitly forbidden and removed from the allowlist.
+- Explains and fixes the Google Play Protect "App bloccata" dialog on Android.
+
 ## [0.4.1] - 2026-12-31 (branch `gadgetbridge`)
 
 LocalWatch is now the single visible app.

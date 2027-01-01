@@ -29,8 +29,12 @@ No account. No cloud. No telemetry. No `INTERNET` permission.
 > - **No `INTERNET` permission**: Gadgetbridge mainline removes it from the merged manifest and
 >   the privacy gate (`scripts/check_merged_manifest.py`) fails the build on `INTERNET`,
 >   network state, `AD_ID` or any permission outside the upstream allowlist.
-> - Upstream Gadgetbridge permissions (Bluetooth, notifications, phone/SMS/contacts for its
->   optional features) remain; the LocalWatch layer itself needs none.
+> - **Trimmed permissions**: sensitive upstream Gadgetbridge permissions not needed for watch
+>   sync and health analysis (SMS, call log, phone state, calls, contacts, calendar, location,
+>   camera, overlays, media content control) are removed from the merged manifest
+>   (`tools:node="remove"`) and are forbidden by the gate. What remains is Bluetooth,
+>   notifications, foreground service, boot/companion/battery helpers and legacy storage.
+>   The LocalWatch layer itself needs none.
 > - Core (`core/`, zero runtime dependencies) is unchanged from `main`: importers, analytics,
 >   `.lwb` crypto and the offline report builder.
 >

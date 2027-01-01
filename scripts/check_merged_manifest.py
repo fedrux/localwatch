@@ -6,6 +6,9 @@ all dependencies) and fails if:
 
 * android.permission.INTERNET (real network sockets) or the advertising ID
   permission (AD_ID) appears;
+* any sensitive permission stripped by the LocalWatch trim (SMS, call log,
+  phone state, calls, contacts, calendar, location, camera, overlay, media
+  content control) comes back;
 * any permission appears that is not in the upstream Gadgetbridge mainline
   allowlist below (so neither LocalWatch nor a new dependency can silently add
   permissions);
@@ -34,43 +37,47 @@ DEFAULT_MANIFEST = (
 FORBIDDEN_PERMISSIONS = {
     "android.permission.INTERNET",
     "com.google.android.gms.permission.AD_ID",
+    # Sensitive permissions stripped by the LocalWatch manifest trim
+    "android.permission.RECEIVE_SMS",
+    "android.permission.SEND_SMS",
+    "android.permission.READ_CALL_LOG",
+    "android.permission.PROCESS_OUTGOING_CALLS",
+    "android.permission.CALL_PHONE",
+    "android.permission.ANSWER_PHONE_CALLS",
+    "android.permission.READ_PHONE_STATE",
+    "android.permission.READ_CONTACTS",
+    "android.permission.READ_CALENDAR",
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.ACCESS_BACKGROUND_LOCATION",
+    "android.permission.CAMERA",
+    "android.permission.SYSTEM_ALERT_WINDOW",
+    "android.permission.MEDIA_CONTENT_CONTROL",
 }
 
-# Upstream Gadgetbridge mainline (2026.12.0) allowlist. LocalWatch adds no permission.
+# Upstream Gadgetbridge mainline permissions that remain after the LocalWatch trim.
+# Sensitive permissions not needed for watch sync/health analysis (SMS, call log, phone
+# state, calls, contacts, calendar, location, camera, overlays, media content control) are
+# removed from the merged manifest with tools:node="remove" and are NOT allowed here.
 ALLOWED_PERMISSIONS = {
-    "android.permission.ACCESS_BACKGROUND_LOCATION",
-    "android.permission.ACCESS_COARSE_LOCATION",
-    "android.permission.ACCESS_FINE_LOCATION",
     "android.permission.ACCESS_NETWORK_STATE",
     "android.permission.ACCESS_NOTIFICATION_POLICY",
-    "android.permission.ANSWER_PHONE_CALLS",
     "android.permission.BLUETOOTH",
     "android.permission.BLUETOOTH_ADMIN",
     "android.permission.BLUETOOTH_CONNECT",
     "android.permission.BLUETOOTH_SCAN",
-    "android.permission.CALL_PHONE",
-    "android.permission.CAMERA",
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
     "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
     "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
-    "android.permission.MEDIA_CONTENT_CONTROL",
     "android.permission.POST_NOTIFICATIONS",
-    "android.permission.PROCESS_OUTGOING_CALLS",
     "android.permission.QUERY_ALL_PACKAGES",
-    "android.permission.READ_CALENDAR",
-    "android.permission.READ_CALL_LOG",
-    "android.permission.READ_CONTACTS",
     "android.permission.READ_EXTERNAL_STORAGE",
-    "android.permission.READ_PHONE_STATE",
     "android.permission.RECEIVE_BOOT_COMPLETED",
-    "android.permission.RECEIVE_SMS",
     "android.permission.REQUEST_COMPANION_RUN_IN_BACKGROUND",
     "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
     "android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE",
     "android.permission.SCHEDULE_EXACT_ALARM",
-    "android.permission.SEND_SMS",
-    "android.permission.SYSTEM_ALERT_WINDOW",
     "android.permission.USE_FULL_SCREEN_INTENT",
     "android.permission.VIBRATE",
     "android.permission.WAKE_LOCK",

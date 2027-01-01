@@ -19,8 +19,10 @@ form:
   stages into the encrypted LocalWatch store. It runs when the LocalWatch screen resumes;
 - the privacy gate (`scripts/check_merged_manifest.py`) inspects the **merged** mainline
   manifest: `android.permission.INTERNET` is removed by upstream and forbidden by the gate,
-  `AD_ID` is forbidden, and every permission must be in the upstream Gadgetbridge allowlist
-  (LocalWatch adds none);
+  `AD_ID` is forbidden, sensitive upstream permissions not needed for watch sync/health
+  analysis (SMS, call log, phone state, calls, contacts, calendar, location, camera, overlays,
+  media content control) are stripped with `tools:node="remove"` and forbidden, and every
+  remaining permission must be in the reduced allowlist;
 - known gap for the next iteration: workouts are not bridged yet, and the Watch 4 Pro pairing /
   sync has not been verified on physical hardware yet.
 

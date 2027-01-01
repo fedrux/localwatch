@@ -30,8 +30,12 @@ Nessun account. Nessun cloud. Nessuna telemetria. Nessun permesso `INTERNET`.
 > - **Nessun permesso `INTERNET`**: Gadgetbridge mainline lo rimuove dal manifest mergiato e il
 >   gate privacy (`scripts/check_merged_manifest.py`) fa fallire la build su `INTERNET`, stato
 >   rete, `AD_ID` o permessi fuori dalla allowlist upstream.
-> - I permessi di Gadgetbridge upstream (Bluetooth, notifiche, telefono/SMS/contatti per le sue
->   funzioni opzionali) restano; lo strato LocalWatch non ne richiede alcuno.
+> - **Permessi ridotti**: i permessi sensibili di Gadgetbridge upstream non necessari per il
+>   sync dell'orologio e l'analisi salute (SMS, registro chiamate, stato telefono, chiamate,
+>   contatti, calendario, posizione, fotocamera, overlay, controllo contenuti multimediali)
+>   sono rimossi dal manifest mergiato (`tools:node="remove"`) e vietati dal gate. Restano
+>   Bluetooth, notifiche, foreground service, boot/companion/batteria e storage legacy. Lo
+>   strato LocalWatch non ne richiede alcuno.
 > - Il core (`core/`, zero dipendenze runtime) è invariato rispetto a `main`: importatori,
 >   analisi, crypto `.lwb` e builder del report offline.
 >
