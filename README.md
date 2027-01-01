@@ -34,7 +34,9 @@ No account. No cloud. No telemetry. No `INTERNET` permission.
 >   camera, overlays, media content control) are removed from the merged manifest
 >   (`tools:node="remove"`) and are forbidden by the gate. What remains is Bluetooth,
 >   notifications, foreground service, boot/companion/battery helpers and legacy storage.
->   The LocalWatch layer itself needs none.
+>   The upstream notification listener (phone notifications forwarded to the watch) and its
+>   monitor service are removed too, because Play Protect hard-blocks sideloaded apps that
+>   declare `NOTIFICATION_LISTENER`. The LocalWatch layer itself needs none of this.
 > - Core (`core/`, zero runtime dependencies) is unchanged from `main`: importers, analytics,
 >   `.lwb` crypto and the offline report builder.
 >

@@ -34,8 +34,11 @@ Nessun account. Nessun cloud. Nessuna telemetria. Nessun permesso `INTERNET`.
 >   sync dell'orologio e l'analisi salute (SMS, registro chiamate, stato telefono, chiamate,
 >   contatti, calendario, posizione, fotocamera, overlay, controllo contenuti multimediali)
 >   sono rimossi dal manifest mergiato (`tools:node="remove"`) e vietati dal gate. Restano
->   Bluetooth, notifiche, foreground service, boot/companion/batteria e storage legacy. Lo
->   strato LocalWatch non ne richiede alcuno.
+>   Bluetooth, notifiche, foreground service, boot/companion/batteria e storage legacy. È
+>   rimosso anche il notification listener upstream (notifiche del telefono inoltrate
+>   all'orologio) col suo servizio di monitoraggio, perché Play Protect blocca gli APK
+>   sideloaded che dichiarano `NOTIFICATION_LISTENER`. Lo strato LocalWatch non ne richiede
+>   alcuno.
 > - Il core (`core/`, zero dipendenze runtime) è invariato rispetto a `main`: importatori,
 >   analisi, crypto `.lwb` e builder del report offline.
 >

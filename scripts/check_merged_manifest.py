@@ -9,6 +9,8 @@ all dependencies) and fails if:
 * any sensitive permission stripped by the LocalWatch trim (SMS, call log,
   phone state, calls, contacts, calendar, location, camera, overlay, media
   content control) comes back;
+* a notification listener or accessibility service component is declared
+  again (these make Play Protect hard-block internet-sideloaded APKs);
 * any permission appears that is not in the upstream Gadgetbridge mainline
   allowlist below (so neither LocalWatch nor a new dependency can silently add
   permissions);
@@ -142,6 +144,19 @@ def main() -> int:
         ]
         if LOCALWATCH_ACTIVITY not in activities:
             errors.append(f"LocalWatch activity missing from manifest: {LOCALWATCH_ACTIVITY}")
+        # Play Protect hard-blocks internet-sideloaded apps declaring NOTIFICATION_LISTENER
+        # or ACCESSIBILITY services: make sure no service/activity requires them.
+        for tag in ("service", "activity"):
+            for component in app.findall(tag):
+                component_permission = component.get(ANDROID + "permission", "")
+                if component_permission in (
+                    "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE",
+                    "android.permission.BIND_ACCESSIBILITY_SERVICE",
+                ):
+                    errors.append(
+                        f"forbidden sensitive component permission on {tag} "
+                        f"{component.get(ANDROID + 'name')}: {component_permission}"
+                    )
         launchers = []
         for activity in app.findall("activity"):
             for intent_filter in activity.findall("intent-filter"):

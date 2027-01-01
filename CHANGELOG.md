@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.3] - 2027-01-01 (branch `gadgetbridge`)
+
+Remove the Notification Listener capability so Google Play Protect stops hard-blocking the APK.
+
+### Changed
+
+- Removed the upstream Gadgetbridge `NotificationListener` service
+  (`BIND_NOTIFICATION_LISTENER_SERVICE`) and `NotificationCollectorMonitorService` from the
+  manifest. Google Play Protect hard-blocks internet-sideloaded apps that declare
+  `RECEIVE_SMS`, `READ_SMS`, `NOTIFICATION_LISTENER` or `ACCESSIBILITY`; notification
+  forwarding to the watch is disabled in this downstream.
+- Privacy gate now fails if a notification-listener or accessibility service component appears
+  in the merged manifest.
+- First public debug release asset: `sync-v0.4.2`, then `sync-v0.4.3` on GitHub Releases.
+
 ## [0.4.2] - 2027-01-01 (branch `gadgetbridge`)
 
 Trimmed manifest permissions to avoid the Google Play Protect block on sideloaded installs.

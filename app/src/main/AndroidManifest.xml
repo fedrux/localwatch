@@ -719,26 +719,13 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Used for syncing data with Health Connect" />
         </service>
-        <service
-            android:name=".externalevents.NotificationListener"
-            android:label="@string/app_name"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Bind to notification listener for capturing and forwarding notifications" />
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
-        <service
-            android:name=".service.NotificationCollectorMonitorService"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Service for capturing and forwarding notifications" />
-        </service>
+        <!--
+          LocalWatch downstream: the upstream Gadgetbridge notification listener
+          (BIND_NOTIFICATION_LISTENER_SERVICE) and its monitor service are removed.
+          Google Play Protect blocks internet-sideloaded apps that declare
+          RECEIVE_SMS, READ_SMS, NOTIFICATION_LISTENER or ACCESSIBILITY; notification
+          forwarding to the watch is disabled in this downstream.
+        -->
         <service
             android:name=".service.DeviceCommunicationService"
             android:foregroundServiceType="connectedDevice" />
